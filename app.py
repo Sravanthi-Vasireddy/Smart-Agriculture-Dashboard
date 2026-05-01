@@ -12,6 +12,9 @@ from utils import (
 
 st.set_page_config(page_title="AI Smart Agriculture Advisor", layout="centered")
 
+if "theme_mode" not in st.session_state:
+    st.session_state.theme_mode = "light"
+
 
 CROP_OPTIMAL_RANGES = {
     "rice": {"N": (70, 140), "P": (35, 90), "K": (35, 80), "temperature": (22, 34), "rainfall": (150, 320)},
@@ -154,30 +157,39 @@ st.markdown(
         min-height: 100%;
         height: 100%;
         overflow-x: hidden;
-        background: linear-gradient(140deg, #0b1220 0%, #05070d 100%);
+        background: linear-gradient(180deg, #f6f8fc 0%, #eef3fa 100%);
     }
     :root {
-        --primary: #7dd3fc;
-        --secondary: #22c55e;
-        --text: #f8fafc;
-        --muted: #cbd5e1;
-        --card-bg: rgba(15, 23, 42, 0.78);
-        --card-border: rgba(148, 163, 184, 0.2);
-        --card-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+        --primary: #0f172a;
+        --secondary: #0b7a3f;
+        --text: #0f172a;
+        --muted: #475569;
+        --card-bg: #ffffff;
+        --card-border: #e7edf6;
+        --card-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
     }
     .stApp {
         min-height: 100vh;
-        background: linear-gradient(140deg, #0b1220 0%, #05070d 100%);
+        background: linear-gradient(180deg, #f6f8fc 0%, #eef3fa 100%);
         overflow-x: hidden;
         color: var(--text);
     }
     [data-testid="stAppViewContainer"] {
         min-height: 100vh;
-        background: linear-gradient(140deg, #0b1220 0%, #05070d 100%) fixed;
+        background: linear-gradient(180deg, #f6f8fc 0%, #eef3fa 100%) fixed;
     }
     [data-testid="stHeader"],
     [data-testid="stToolbar"] {
         background: transparent;
+    }
+    .theme-toggle-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 0.35rem;
+    }
+    .theme-toggle-row .stButton > button {
+        min-width: 140px;
+        margin-top: 0;
     }
     .block-container {
         max-width: 900px;
@@ -186,10 +198,10 @@ st.markdown(
         padding-bottom: 1.25rem;
         padding-left: 1rem;
         padding-right: 1rem;
-        background: rgba(15, 23, 42, 0.3);
-        border: 1px solid rgba(148, 163, 184, 0.16);
-        border-radius: 20px;
-        backdrop-filter: blur(6px);
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        backdrop-filter: none;
     }
     .hero {
         text-align: center;
@@ -198,14 +210,14 @@ st.markdown(
         margin-bottom: 0.95rem;
     }
     .hero-title {
-        color: #e2f6ff;
+        color: #111827;
         font-size: 2rem;
         font-weight: 800;
         margin-top: 0;
         margin-bottom: 0.35rem;
         line-height: 1.25;
         word-break: break-word;
-        text-shadow: 0 0 14px rgba(125, 211, 252, 0.3);
+        text-shadow: none;
     }
     .hero-subtitle {
         color: var(--muted);
@@ -221,7 +233,7 @@ st.markdown(
         margin-bottom: 0.95rem;
     }
     .section-title {
-        color: var(--primary);
+        color: #0f172a;
         font-size: 1.14rem;
         font-weight: 700;
         margin-bottom: 0.55rem;
@@ -233,7 +245,7 @@ st.markdown(
         margin-bottom: 0.9rem;
     }
     .stMarkdown .crop-card {
-        background: rgba(30, 41, 59, 0.86);
+        background: #f8fbff;
         border: 1px solid var(--card-border);
         border-radius: 16px;
         box-shadow: var(--card-shadow);
@@ -241,7 +253,7 @@ st.markdown(
         margin-bottom: 0.75rem;
     }
     .stMarkdown .input-card {
-        background: rgba(30, 41, 59, 0.86);
+        background: #f8fbff;
         border: 1px solid var(--card-border);
         border-radius: 16px;
         box-shadow: var(--card-shadow);
@@ -249,17 +261,17 @@ st.markdown(
         margin-bottom: 1rem;
     }
     [data-testid="stForm"] {
-        background: rgba(15, 23, 42, 0.72);
-        border: 1px solid rgba(125, 211, 252, 0.2);
+        background: #ffffff;
+        border: 1px solid #e5ecf7;
         border-radius: 16px;
         padding: 0.9rem 0.9rem 0.35rem 0.9rem;
-        box-shadow: 0 10px 24px rgba(2, 6, 23, 0.35);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     }
     [data-testid="stForm"] * {
-        color: #e2e8f0;
+        color: #0f172a;
     }
     .input-title {
-        color: #dbeafe;
+        color: #0f172a;
         font-size: 1.05rem;
         font-weight: 800;
         margin-bottom: 0.35rem;
@@ -268,30 +280,30 @@ st.markdown(
         margin-bottom: 0.6rem;
     }
     div[data-testid="stSlider"] {
-        background: rgba(15, 23, 42, 0.85);
-        border: 1px solid rgba(56, 189, 248, 0.28);
+        background: #f3f7fd;
+        border: 1px solid #dde7f5;
         border-radius: 10px;
         padding: 0.45rem 0.65rem 0.35rem 0.65rem;
     }
     div[data-testid="stSlider"] [data-baseweb="slider"] > div > div {
-        background: rgba(148, 163, 184, 0.38);
+        background: #c8d5ea;
     }
     div[data-testid="stSlider"] label p {
-        color: #e2e8f0;
+        color: #0f172a;
         font-size: 1rem;
         font-weight: 700;
     }
     div[data-testid="stSlider"] div[data-baseweb="input"] input {
-        color: #86efac;
+        color: #0b7a3f;
         font-weight: 700;
     }
     div[data-testid="stSlider"] [role="slider"] {
-        background-color: #22c55e !important;
+        background-color: #0b7a3f !important;
     }
     div[data-baseweb="input"] input {
-        background: rgba(15, 23, 42, 0.92) !important;
-        color: #e2e8f0 !important;
-        border-color: rgba(125, 211, 252, 0.35) !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #d6e1f2 !important;
     }
     div[data-baseweb="input"] {
         background: transparent !important;
@@ -319,20 +331,20 @@ st.markdown(
         min-width: 240px;
         max-width: 320px;
         width: 100%;
-        border: 1px solid rgba(125, 211, 252, 0.42);
+        border: 1px solid rgba(11, 122, 63, 0.28);
         border-radius: 14px;
-        background: linear-gradient(135deg, #2563eb 0%, #22c55e 100%) !important;
+        background: linear-gradient(135deg, #0f9d58 0%, #0b7a3f 100%) !important;
         color: #ffffff !important;
         font-size: 1.08rem;
         font-weight: 800;
         padding: 0.9rem 1.1rem;
-        box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.22), 0 12px 24px rgba(37, 99, 235, 0.36);
+        box-shadow: 0 8px 18px rgba(11, 122, 63, 0.25);
         opacity: 1 !important;
         cursor: pointer !important;
     }
     [data-testid="stFormSubmitButton"] > button:hover {
-        background: linear-gradient(135deg, #3b82f6 0%, #22d3ee 100%) !important;
-        box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.45), 0 15px 28px rgba(34, 211, 238, 0.35);
+        background: linear-gradient(135deg, #11a85f 0%, #0f8f4b 100%) !important;
+        box-shadow: 0 10px 22px rgba(11, 122, 63, 0.3);
         transform: translateY(-1px);
     }
     [data-testid="stFormSubmitButton"] > button:disabled {
@@ -341,27 +353,27 @@ st.markdown(
         color: #ffffff !important;
     }
     .emphasis {
-        color: #bbf7d0;
+        color: #0f9d58;
         font-size: 1.1rem;
         font-weight: 800;
     }
     div.stButton > button {
         width: 100%;
-        border: 1px solid rgba(125, 211, 252, 0.35);
+        border: 1px solid rgba(11, 122, 63, 0.2);
         border-radius: 12px;
-        background: linear-gradient(135deg, #2563eb 0%, #22c55e 100%);
+        background: linear-gradient(135deg, #0f9d58 0%, #0b7a3f 100%);
         color: #ffffff;
         font-size: 1.02rem;
         font-weight: 700;
         padding: 0.74rem 0.95rem;
         margin-top: 0.45rem;
         margin-bottom: 0.3rem;
-        box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.15), 0 10px 22px rgba(37, 99, 235, 0.35);
+        box-shadow: 0 8px 18px rgba(11, 122, 63, 0.22);
         transition: all 0.2s ease;
     }
     div.stButton > button:hover {
         transform: translateY(-1px);
-        box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.35), 0 14px 28px rgba(34, 197, 94, 0.35);
+        box-shadow: 0 10px 22px rgba(11, 122, 63, 0.28);
     }
     .risk-pill {
         color: #FFFFFF;
@@ -373,12 +385,26 @@ st.markdown(
     }
     .footer {
         text-align: center;
-        color: #e2e8f0;
+        color: #64748b;
         font-weight: 600;
         margin-top: 0.8rem;
     }
     .stMarkdown p, .stMarkdown li, .stMarkdown div, label, .stTabs [role="tab"] {
         color: var(--text);
+    }
+    .stTabs [role="tablist"] {
+        gap: 0.25rem;
+    }
+    .stTabs [role="tab"] {
+        border-radius: 10px;
+        padding: 0.45rem 0.65rem;
+        background: rgba(255, 255, 255, 0.45);
+        border: 1px solid #dde6f4;
+    }
+    .stTabs [aria-selected="true"] {
+        background: #ffffff;
+        border-color: #cfe0f2;
+        color: #0b7a3f;
     }
     [data-testid="stTabContent"] {
         padding-top: 0.35rem;
@@ -404,6 +430,72 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+if st.session_state.theme_mode == "dark":
+    st.markdown(
+        """
+<style>
+    html, body, #root {
+        background: linear-gradient(145deg, #0b1220 0%, #030712 100%) !important;
+    }
+    :root {
+        --primary: #7dd3fc;
+        --secondary: #22c55e;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --card-bg: rgba(15, 23, 42, 0.82);
+        --card-border: rgba(148, 163, 184, 0.24);
+        --card-shadow: 0 12px 28px rgba(2, 6, 23, 0.4);
+    }
+    .stApp {
+        background: linear-gradient(145deg, #0b1220 0%, #030712 100%) !important;
+        color: var(--text) !important;
+    }
+    [data-testid="stAppViewContainer"] {
+        background: linear-gradient(145deg, #0b1220 0%, #030712 100%) fixed !important;
+    }
+    .hero-title { color: #f8fafc !important; text-shadow: 0 0 14px rgba(125, 211, 252, 0.28); }
+    .hero-subtitle { color: var(--muted) !important; }
+    .section-title, .input-title, .group-title { color: #f1f5f9 !important; }
+    .input-help, .footer { color: var(--muted) !important; }
+    .stMarkdown .card,
+    .stMarkdown .crop-card,
+    .stMarkdown .input-card,
+    [data-testid="stForm"],
+    .metric-card,
+    .group-card {
+        background: var(--card-bg) !important;
+        border-color: var(--card-border) !important;
+        box-shadow: var(--card-shadow) !important;
+    }
+    [data-testid="stForm"] * { color: #e2e8f0 !important; }
+    div[data-testid="stSlider"] {
+        background: rgba(15, 23, 42, 0.92) !important;
+        border: 1px solid rgba(125, 211, 252, 0.25) !important;
+    }
+    div[data-testid="stSlider"] [data-baseweb="slider"] > div > div { background: rgba(148, 163, 184, 0.4) !important; }
+    div[data-testid="stSlider"] label p { color: #e2e8f0 !important; }
+    div[data-testid="stSlider"] div[data-baseweb="input"] input { color: #86efac !important; }
+    div[data-testid="stSlider"] [role="slider"] { background-color: #22c55e !important; }
+    div[data-baseweb="input"] input {
+        background: rgba(15, 23, 42, 0.95) !important;
+        color: #e2e8f0 !important;
+        border-color: rgba(125, 211, 252, 0.32) !important;
+    }
+    .stTabs [role="tab"] {
+        background: rgba(15, 23, 42, 0.7) !important;
+        border-color: var(--card-border) !important;
+        color: #cbd5e1 !important;
+    }
+    .stTabs [aria-selected="true"] {
+        background: rgba(30, 41, 59, 0.92) !important;
+        border-color: rgba(125, 211, 252, 0.4) !important;
+        color: #f8fafc !important;
+    }
+</style>
+""",
+        unsafe_allow_html=True,
+    )
+
 ensure_model_and_data()
 
 if "has_prediction" not in st.session_state:
@@ -414,6 +506,13 @@ if "base_input" not in st.session_state:
     st.session_state.base_input = None
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
+
+toggle_col_left, toggle_col_right = st.columns([7, 2])
+with toggle_col_right:
+    toggle_label = "🌙 " if st.session_state.theme_mode == "light" else "☀️ "
+    if st.button(toggle_label, key="theme_toggle"):
+        st.session_state.theme_mode = "dark" if st.session_state.theme_mode == "light" else "light"
+        st.rerun()
 
 st.markdown(
     """
